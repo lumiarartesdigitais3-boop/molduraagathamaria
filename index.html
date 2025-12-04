@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moldura Camera</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+        #camera {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+        }
+        #frame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+        }
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        button {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            background: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<video id="camera" autoplay playsinline></video>
+<img id="frame" src="frame.png" />
+
+<div id="controls">
+    <button onclick="takePhoto()">📸 Salvar</button>
+    <button onclick="switchCamera()">🔄 Trocar Câmera</button>
+</div>
+
+<script>
+    let currentFacing = "user";
+    const video = document.getElementById("camera");
+
+    async function startCamera() {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: currentFacing }
+        });
+        video.srcObject = stream;
+    }
+
+    async function switchCamera() {
+        currentFacing = currentFacing === "user" ? "environment" : "user";
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: currentFacing }
+        });
+        video.srcObject = stream;
+    }
+
+    function takePhoto() {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const frame = document.getElementById("frame");
+        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+
+        const link = document.createElement("a");
+        link.download = "foto.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+
+    startCamera();
+</script>
+
+</body>
+</html>
